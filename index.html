@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#090b0d"><meta name="description" content="Last Village of India — a supernatural survival horror game.">
+<title>LAST VILLAGE OF INDIA</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050708;color:#eee;font-family:Georgia,serif;touch-action:none}
+#game{position:fixed;inset:0}canvas{display:block}
+#vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.72) 100%);z-index:2}
+#grain{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.08;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E")}
+.panel{position:fixed;z-index:10;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg,rgba(0,0,0,.9),rgba(0,0,0,.55)),radial-gradient(circle at 70% 40%,rgba(91,20,12,.2),transparent 55%);padding:22px}
+.card{width:min(620px,94vw);border:1px solid rgba(191,151,96,.45);background:rgba(5,8,9,.88);padding:clamp(22px,5vw,44px);box-shadow:0 20px 90px #000}
+.kicker{font:11px Arial,sans-serif;letter-spacing:5px;color:#b88a5b;text-transform:uppercase}
+h1{font-size:clamp(34px,8vw,66px);line-height:.92;margin:14px 0 18px;color:#e8ddc8;font-weight:normal;text-shadow:0 3px 24px #8d2a14}
+h2{font-size:28px;font-weight:normal;color:#e9d7bd;margin:0 0 12px}
+p{color:#c3b9a8;line-height:1.55;font-size:15px}
+button{font:12px Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#f2e7d5;background:#6f241b;border:1px solid #b77a51;padding:15px 22px;cursor:pointer;margin:8px 8px 0 0}
+button:active{transform:scale(.98)}button.secondary{background:transparent;border-color:#75634d;color:#c9b99f}
+.small{font:11px Arial,sans-serif;color:#8d877c;line-height:1.6;margin-top:18px}
+#hud{display:none;position:fixed;z-index:5;inset:0;pointer-events:none;font:12px Arial,sans-serif;color:#e6dcc9}
+#objective{position:absolute;top:20px;left:20px;letter-spacing:1px;text-shadow:0 2px 5px #000}
+#objective b{display:block;color:#d3a36d;font-size:11px;letter-spacing:3px;margin-bottom:7px}
+#counter{position:absolute;top:20px;right:20px;text-align:right;letter-spacing:2px}
+#prompt{position:absolute;left:50%;bottom:20%;transform:translateX(-50%);padding:10px 16px;background:rgba(0,0,0,.6);border:1px solid #8d6744;color:#e8d5b9;display:none;white-space:nowrap}
+#message{position:absolute;left:50%;top:25%;transform:translateX(-50%);text-align:center;width:85%;font-size:19px;color:#e8c79d;text-shadow:0 2px 8px #000;opacity:0;transition:opacity .4s}
+#health{position:absolute;left:20px;bottom:20px;width:145px;height:5px;background:#332a25;border:1px solid #77604a}
+#healthbar{height:100%;width:100%;background:#a44b35;transition:width .2s}
+#mobile{display:none;position:fixed;z-index:8;inset:0;pointer-events:none}
+#stick{position:absolute;left:22px;bottom:24px;width:120px;height:120px;border:1px solid #c2a17b66;border-radius:50%;background:#15120f55;pointer-events:auto}
+#nub{position:absolute;width:48px;height:48px;left:35px;top:35px;border-radius:50%;background:#b68c6266;border:1px solid #d8b58a88}
+#touch{position:absolute;right:22px;bottom:32px;display:flex;gap:10px;pointer-events:auto;align-items:end}
+#touch button{width:68px;height:68px;border-radius:50%;padding:4px;font-size:9px;letter-spacing:1px;background:#2a1c17bb}
+#touch button#run{width:55px;height:55px}
+#pause{position:absolute;right:20px;top:62px;pointer-events:auto;width:42px;height:42px;padding:0;background:#0008}
+#damage{position:fixed;inset:0;z-index:4;pointer-events:none;background:#8e0808;opacity:0;transition:opacity .15s}
+@media(pointer:coarse){#mobile{display:block}#prompt{bottom:190px}#health{bottom:165px}}
+</style>
+</head>
+<body>
+<div id="game"></div><div id="vignette"></div><div id="grain"></div><div id="damage"></div>
+<div id="menu" class="panel"><div class="card">
+<div class="kicker">An Indian supernatural survival horror</div>
+<h1>LAST VILLAGE<br>OF INDIA</h1>
+<p>Some villages disappear from maps. This one disappears people.</p>
+<p>You have returned to your ancestral village to break an old curse. Five seals bind the village to the thing beneath the ruined haveli. Find them, survive the night, and reach the banyan gate.</p>
+<button id="start">Enter the village</button><button class="secondary" id="how">How to play</button>
+<div class="small">FICTIONAL GAME • HEADPHONES RECOMMENDED • AUTOSAVES THIS SESSION</div>
+</div></div>
+<div id="help" class="panel" style="display:none"><div class="card"><div class="kicker">Survival guide</div><h2>Stay in the light.</h2><p><b>Desktop:</b> WASD / arrow keys to move, mouse to look, Shift to run, E to interact, Esc to pause.</p><p><b>Android:</b> use the left joystick to move, drag the right side to look, tap TOUCH near an object, and RUN to sprint.</p><p>Search the village for five glowing seals. The two ward-keepers will appear after you break the second seal. Stay near them when the crawler approaches. The gate opens only after all five seals are broken.</p><button id="back">Back</button><button id="start2">Begin</button></div></div>
+<div id="hud"><div id="objective"><b>YOUR OBJECTIVE</b><span id="objectiveText">Find the cursed seals</span></div><div id="counter">SEALS <span id="count">0</span> / 5<br><span id="battery">LANTERN 100%</span></div><div id="prompt">[E] INTERACT</div><div id="message"></div><div id="health"><div id="healthbar"></div></div></div>
+<div id="mobile"><div id="stick"><div id="nub"></div></div><div id="touch"><button id="run">RUN</button><button id="act">TOUCH</button></div><button id="pause">Ⅱ</button></div>
+<div id="damage"></div>
+<div id="end" class="panel" style="display:none"><div class="card"><div class="kicker">The curse is broken</div><h1>DAWN<br>RETURNS.</h1><p>The seals are silent. The village has released you — but something watched from the other side of the gate.</p><p id="finalStats"></p><button id="again">Play again</button></div></div>
+<div id="pausemenu" class="panel" style="display:none"><div class="card"><div class="kicker">The village is waiting</div><h2>Paused</h2><button id="resume">Resume</button><button class="secondary" id="restart">Restart night</button></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const $=id=>document.getElementById(id);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x080b0d);scene.fog=new THREE.FogExp2(0x111719,.027);
+const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,180);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;$('game').appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0x82939b,0x17110d,1.0));
+const moon=new THREE.DirectionalLight(0x9bb2c3,1.25);moon.position.set(-25,35,12);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);scene.add(moon);
+const lantern=new THREE.SpotLight(0xffd49a,38,24,Math.PI/7,.48,1.4);lantern.castShadow=true;scene.add(lantern);scene.add(lantern.target);
+const ambient=new THREE.PointLight(0x9d341d,1.5,15);ambient.position.set(0,3,-12);scene.add(ambient);
+const mat=(c,r=.9,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const earth=mat(0x28251f),wall=mat(0x4b4033),plaster=mat(0x685849),dark=mat(0x171717),wood=mat(0x35251b),stone=mat(0x62594a),gold=mat(0xa97936,.45,.35),glow=new THREE.MeshStandardMaterial({color:0xff4b19,emissive:0xe12b08,emissiveIntensity:2});
+function box(x,y,z,sx,sy,sz,ma,shadow=true){let o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),ma);o.position.set(x,y,z);o.castShadow=shadow;o.receiveShadow=true;scene.add(o);return o}
+function cyl(x,y,z,r1,r2,h,ma,n=8){let o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,n),ma);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
+function tree(x,z){cyl(x,2.2,z,.42,.65,4.4,wood,7);for(let i=0;i<6;i++){let a=i*Math.PI/3;let b=cyl(x+Math.cos(a)*1.15,4.1+Math.sin(i)*.25,z+Math.sin(a)*1.15,.13,.25,3.2,wood,6);b.rotation.z=Math.cos(a)*.65;b.rotation.x=Math.sin(a)*.65;}for(let i=0;i<10;i++){let a=i*2.4;let s=new THREE.Mesh(new THREE.IcosahedronGeometry(1.35,1),mat(i%2?0x1d2a22:0x263126));s.position.set(x+Math.cos(a)*1.5,5.3+(i%3)*.35,z+Math.sin(a)*1.5);s.scale.set(1,.65,1);scene.add(s)}}
+function house(x,z,w=5,h=3.3){box(x,h/2,z,w,h,w*.72,plaster);box(x,h+.55,z,w+1,1,w*.82,wood);let roof=new THREE.Mesh(new THREE.ConeGeometry(w*.78,1.8,4),dark);roof.position.set(x,h+1.35,z);roof.rotation.y=Math.PI/4;roof.castShadow=true;scene.add(roof);box(x,.95,z-w*.37,.95,1.9,.1,dark);for(let i=0;i<2;i++)box(x+(i?1:-1)*w*.28,1.7,z-w*.371,.65,.65,.08,wood)}
+// ground and paths
+box(0,-.55,0,110,1,110,earth,false);
+for(let i=-45;i<48;i+=3){let p=box(i,.015,0,.035,.02,100,mat(0x383229),false);p.visible=false}
+for(let i=0;i<14;i++){let x=(Math.random()-.5)*85,z=(Math.random()-.5)*82;if(Math.abs(x)<8&&Math.abs(z)<8)continue;house(x,z,3.5+Math.random()*2,2.5+Math.random());}
+for(let i=0;i<24;i++){let x=(Math.random()-.5)*94,z=(Math.random()-.5)*90;if(Math.abs(x)<7&&Math.abs(z)<7)continue;tree(x,z)}
+// central haveli and temple
+house(0,-18,11,5);box(0,2.5,-12,12,5,1,wall);box(-6,2.5,-18,1,5,12,wall);box(6,2.5,-18,1,5,12,wall);box(0,4.8,-18,13,.6,13,wood);
+box(-15,1.5,8,7,3,7,stone);cyl(-15,3.3,8,2.2,3.4,1,wood,8);cyl(-15,4.3,8,.4,.7,1.2,gold,8);
+tree(0,29); // banyan
+// gate frame
+box(-4,3,31,.7,6,.7,stone);box(4,3,31,.7,6,.7,stone);box(0,6,31,9,.8,.8,stone);box(0,2.7,31,7,.15,.15,gold);
+// path lamps
+for(let z=-24;z<=28;z+=8){let l=cyl(-3,.9,z,.18,.22,1.8,wood);let bulb=new THREE.PointLight(0xff9b4b,1.8,8);bulb.position.set(-3,2,z);scene.add(bulb);let orb=new THREE.Mesh(new THREE.SphereGeometry(.13,8,8),new THREE.MeshBasicMaterial({color:0xffbb70}));orb.position.copy(bulb.position);scene.add(orb)}
+// seals
+const sealPositions=[[-9,0,-10],[10,0,-15],[-17,0,15],[17,0,8],[0,0,24]];
+let seals=[];sealPositions.forEach((p,i)=>{let g=new THREE.Group();g.position.set(p[0],1.2,p[2]);let ring=new THREE.Mesh(new THREE.TorusGeometry(.62,.09,8,24),gold);ring.rotation.x=Math.PI/2;g.add(ring);let rune=new THREE.Mesh(new THREE.OctahedronGeometry(.32),glow);g.add(rune);let light=new THREE.PointLight(0xff3b13,2.5,7);g.add(light);scene.add(g);seals.push({group:g,done:false,index:i})});
+const player={pos:new THREE.Vector3(0,0,10),yaw:0,pitch:0,health:100,lantern:100,speed:4.2,alive:true};
+camera.position.set(0,1.65,10);
+const ghost=new THREE.Group();scene.add(ghost);
+const gmat=new THREE.MeshStandardMaterial({color:0x090909,roughness:1});const eyeMat=new THREE.MeshBasicMaterial({color:0xff1709});
+let torso=new THREE.Mesh(new THREE.SphereGeometry(.68,12,10),gmat);torso.scale.set(.8,.55,1.4);torso.position.y=.65;ghost.add(torso);
+let head=new THREE.Mesh(new THREE.SphereGeometry(.48,12,10),gmat);head.position.set(0,.8,-.85);ghost.add(head);
+for(let i=0;i<4;i++){let limb=new THREE.Mesh(new THREE.CylinderGeometry(.12,.2,1.15,7),gmat);limb.position.set(i<2?-.48:.48,.25,i%2?-.85:.45);limb.rotation.x=Math.PI/2.8;ghost.add(limb)}
+for(let x of [-.18,.18]){let e=new THREE.Mesh(new THREE.SphereGeometry(.075,8,8),eyeMat);e.position.set(x,.92,-1.24);ghost.add(e)}
+ghost.scale.set(1.05,1.05,1.05);ghost.visible=false;
+const allies=[];function makeAlly(x,z){let a=new THREE.Group();let body=new THREE.Mesh(new THREE.CylinderGeometry(.28,.4,1.5,8),mat(0x33251f));body.position.y=.9;a.add(body);let h=new THREE.Mesh(new THREE.SphereGeometry(.27,10,8),mat(0x8a6749));h.position.y=1.85;a.add(h);let staff=cyl(0,1.2,-.45,.045,.06,2,gold,6);a.add(staff);let orb=new THREE.PointLight(0xffb65b,1.6,6);orb.position.y=2.2;a.add(orb);a.position.set(x,0,z);scene.add(a);allies.push(a)}
+let allySpawned=false;
+let collected=0,elapsed=0,gameOn=false,paused=false,near=null,damageCooldown=0,ghostState='stalk',scareTimer=0,gateUnlocked=false;
+let audioCtx=null;
+function sound(freq=110,dur=.2,type='sine',vol=.04){try{if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur)}catch(e){}}
+function say(t,ms=2500){$('message').textContent=t;$('message').style.opacity=1;clearTimeout(say.timer);say.timer=setTimeout(()=>$('message').style.opacity=0,ms)}
+function updateHud(){$('count').textContent=collected;$('battery').textContent='LANTERN '+Math.round(player.lantern)+'%';$('healthbar').style.width=player.health+'%';$('objectiveText').textContent=collected<5?'Find and break the cursed seals': 'Reach the banyan gate';}
+function startGame(){ $('menu').style.display='none';$('help').style.display='none';$('end').style.display='none';$('pausemenu').style.display='none';$('hud').style.display='block';gameOn=true;paused=false;player.pos.set(0,0,10);player.health=100;player.lantern=100;player.yaw=0;collected=0;elapsed=0;ghost.visible=false;ghostState='stalk';seals.forEach(s=>{s.done=false;s.group.visible=true});allies.forEach(a=>scene.remove(a));allies.length=0;allySpawned=false;gateUnlocked=false;camera.position.set(0,1.65,10);say('The last bus left hours ago. Something is moving inside the haveli.',4000);updateHud();if(renderer.domElement.requestPointerLock&&!('ontouchstart'in window))renderer.domElement.requestPointerLock()}
+function pauseGame(){if(!gameOn)return;paused=true;$('pausemenu').style.display='flex';if(document.exitPointerLock)document.exitPointerLock()}
+$('start').onclick=startGame;$('start2').onclick=startGame;$('how').onclick=()=>$('help').style.display='flex';$('back').onclick=()=>$('help').style.display='none';$('resume').onclick=()=>{$('pausemenu').style.display='none';paused=false};$('restart').onclick=startGame;$('again').onclick=startGame;$('pause').onclick=pauseGame;document.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key==='Escape')pauseGame();if(e.key.toLowerCase()==='e')interact()});document.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let keys={};let stick={x:0,y:0,active:false};let running=false;const stickEl=$('stick'),nub=$('nub');
+function stickMove(e){let r=stickEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),m=Math.min(42,len);stick.x=len?dx/len*m/42:0;stick.y=len?dy/len*m/42:0;nub.style.transform=`translate(${stick.x*42}px,${stick.y*42}px)`}
+stickEl.addEventListener('pointerdown',e=>{stick.active=true;stickEl.setPointerCapture(e.pointerId);stickMove(e)});stickEl.addEventListener('pointermove',e=>{if(stick.active)stickMove(e)});stickEl.addEventListener('pointerup',()=>{stick.active=false;stick.x=stick.y=0;nub.style.transform='translate(0,0)'});
+$('run').addEventListener('pointerdown',()=>running=true);$('run').addEventListener('pointerup',()=>running=false);$('run').addEventListener('pointerleave',()=>running=false);$('act').onclick=interact;
+let lookPointer=null;renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')lookPointer={x:e.clientX,y:e.clientY,id:e.pointerId}});renderer.domElement.addEventListener('pointermove',e=>{if(document.pointerLockElement===renderer.domElement){player.yaw-=e.movementX*.002;player.pitch=Math.max(-.7,Math.min(.7,player.pitch-e.movementY*.002))}else if(lookPointer&&lookPointer.id===e.pointerId){let dx=e.clientX-lookPointer.x,dy=e.clientY-lookPointer.y;player.yaw-=dx*.006;player.pitch=Math.max(-.65,Math.min(.65,player.pitch-dy*.004));lookPointer.x=e.clientX;lookPointer.y=e.clientY}});renderer.domElement.addEventListener('pointerup',()=>lookPointer=null);
+document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement){player.yaw-=e.movementX*.002;player.pitch=Math.max(-.7,Math.min(.7,player.pitch-e.movementY*.002))}});
+function interact(){if(!gameOn||paused)return;if(near?.type==='seal'){near.obj.done=true;near.obj.group.visible=false;collected++;sound(220,.4,'triangle',.07);say(['A seal breaks. Something has heard you.','The ward is weakening. Keep moving.','The air grows colder. It knows your name.','The village is beginning to wake.','The final seal is broken. RUN TO THE BANYAN GATE.'][collected-1],3000);if(collected===2&&!allySpawned){makeAlly(-2,3);makeAlly(2,3);allySpawned=true;say('The ward-keepers have arrived. Stay close to their sacred light.',3500)}if(collected===5){gateUnlocked=true;ghostState='hunt';say('THE GATE IS OPEN. DO NOT LOOK BACK.',3500)}updateHud();near=null}
+else if(near?.type==='gate'&&gateUnlocked){gameOn=false;$('hud').style.display='none';$('end').style.display='flex';$('finalStats').textContent='Seals broken: 5 / 5 • Time survived: '+Math.floor(elapsed)+' seconds';sound(440,.8,'sine',.06)}
+else if(near?.type==='gate'&&!gateUnlocked)say('The banyan gate is sealed. Find all five cursed marks.',2200)}
+function distance(a,b){return Math.hypot(a.x-b.x,a.z-b.z)}
+function frame(){requestAnimationFrame(frame);let dt=Math.min(clock.getDelta(),.04);if(gameOn&&!paused){elapsed+=dt;update(dt)}renderer.render(scene,camera)}
+const clock=new THREE.Clock();
+function update(dt){
+ let f=0,s=0;if(keys.w||keys.arrowup)f+=1;if(keys.s||keys.arrowdown)f-=1;if(keys.a||keys.arrowleft)s-=1;if(keys.d||keys.arrowright)s+=1;f-=stick.y;s+=stick.x;let len=Math.hypot(f,s);if(len>1){f/=len;s/=len}
+ let sp=(running||keys.shift?6.7:4.2)*dt;let forward=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw)),right=new THREE.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw));player.pos.addScaledVector(forward,f*sp);player.pos.addScaledVector(right,s*sp);
+ player.pos.x=THREE.MathUtils.clamp(player.pos.x,-48,48);player.pos.z=THREE.MathUtils.clamp(player.pos.z,-47,42);
+ camera.position.set(player.pos.x,1.65,player.pos.z);camera.rotation.order='YXZ';camera.rotation.y=player.yaw;camera.rotation.x=player.pitch;
+ lantern.position.copy(camera.position);lantern.position.y-=.08;lantern.target.position.copy(camera.position).add(forward.clone().applyAxisAngle(new THREE.Vector3(0,1,0),0).multiplyScalar(8)).add(new THREE.Vector3(0,-.7,0));
+ player.lantern=Math.max(0,player.lantern-dt*.035);if(player.lantern<15)lantern.intensity=12;else lantern.intensity=38;
+ seals.forEach((s,i)=>{if(!s.done){s.group.rotation.y+=dt*.7;s.group.position.y=1.2+Math.sin(elapsed*2+i)*.15}});
+ near=null;let nearest=3;seals.forEach(s=>{if(!s.done){let d=distance(player.pos,s.group.position);if(d<nearest){nearest=d;near={type:'seal',obj:s}}}});let gd=distance(player.pos,new THREE.Vector3(0,0,31));if(gd<3.3){nearest=gd;near={type:'gate'}}$('prompt').style.display=near?'block':'none';$('prompt').textContent=near?.type==='gate'?(gateUnlocked?'[E / TOUCH] OPEN THE GATE':'THE GATE IS SEALED'):'[E / TOUCH] BREAK SEAL';
+ if(collected>=1&&!ghost.visible){ghost.visible=true;ghost.position.set(15,0,-28);say('A shape moves between the houses.',2200)}
+ if(ghost.visible){let target=player.pos.clone();let dx=player.pos.x-ghost.position.x,dz=player.pos.z-ghost.position.z,d=Math.hypot(dx,dz);let wardDist=99;allies.forEach(a=>wardDist=Math.min(wardDist,distance(a.position,ghost.position)));let safe=wardDist<5;
+ let speed=collected===5?3.9:1.35;if(safe){ghostState='repelled';target.set(ghost.position.x-dx,0,ghost.position.z-dz);speed=2.6}else ghostState='stalk';
+ if(d>1.7){ghost.position.x+=(target.x-ghost.position.x)/Math.max(d,.01)*speed*dt;ghost.position.z+=(target.z-ghost.position.z)/Math.max(d,.01)*speed*dt}
+ ghost.lookAt(player.pos.x,.5,player.pos.z);ghost.position.y=.12+Math.sin(elapsed*7)*.13;
+ if(d<2.25&&!safe&&damageCooldown<=0){player.health-=18;damageCooldown=1.5;$('damage').style.opacity=.34;setTimeout(()=>$('damage').style.opacity=0,130);sound(48,.5,'sawtooth',.12);say('IT HAS FOUND YOU. KEEP MOVING.',1300);if(player.health<=0){player.health=0;gameOn=false;paused=true;$('pausemenu').style.display='flex';$('pausemenu').querySelector('h2').textContent='The village has claimed you';$('resume').style.display='none';$('restart').textContent='Try again'}}}
+ damageCooldown=Math.max(0,damageCooldown-dt);
+ allies.forEach((a,i)=>{a.position.x=(i===0?-2:2)+Math.sin(elapsed*.4+i)*.5;a.position.z=3+Math.cos(elapsed*.5+i)*.5});
+ updateHud();
+}
+window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+frame();
+</script>
+</body></html>
