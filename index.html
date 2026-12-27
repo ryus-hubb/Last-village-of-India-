@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#090b0d"><meta name="description" content="Last Village of India — a supernatural survival horror game.">
-<title>LAST VILLAGE OF INDIA</title>
+<meta name="theme-color" content="#090b0d"><meta name="description" content="The Forgotten Place — a mystery and exploration adventure set in a remote Indian forest village.">
+<title>THE FORGOTTEN PLACE</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050708;color:#eee;font-family:Georgia,serif;touch-action:none}
 #game{position:fixed;inset:0}canvas{display:block}
@@ -40,15 +40,15 @@ button:active{transform:scale(.98)}button.secondary{background:transparent;borde
 <body>
 <div id="game"></div><div id="vignette"></div><div id="grain"></div><div id="damage"></div>
 <div id="menu" class="panel"><div class="card">
-<div class="kicker">An Indian supernatural survival horror</div>
-<h1>LAST VILLAGE<br>OF INDIA</h1>
-<p>Some villages disappear from maps. This one disappears people.</p>
-<p>You have returned to your ancestral village to break an old curse. Five seals bind the village to the thing beneath the ruined haveli. Find them, survive the night, and reach the banyan gate.</p>
-<button id="start">Enter the village</button><button class="secondary" id="how">How to play</button>
+<div class="kicker">A mystery and exploration adventure</div>
+<h1>THE<br>FORGOTTEN<br>PLACE</h1>
+<p>Some places are forgotten by time. This village was hidden for a reason.</p>
+<p>You are an investigator sent to a remote forest village after several residents disappear. Explore the lakeside settlement, question its villagers, uncover the forgotten temple, and piece together the truth behind the strange events in the forest.</p>
+<button id="start">Begin investigation</button><button class="secondary" id="how">How to play</button>
 <div class="small">FICTIONAL GAME • HEADPHONES RECOMMENDED • AUTOSAVES THIS SESSION</div>
 </div></div>
-<div id="help" class="panel" style="display:none"><div class="card"><div class="kicker">Survival guide</div><h2>Stay in the light.</h2><p><b>Desktop:</b> WASD / arrow keys to move, mouse to look, Shift to run, E to interact, Esc to pause.</p><p><b>Android:</b> use the left joystick to move, drag the right side to look, tap TOUCH near an object, and RUN to sprint.</p><p>Search the village for five glowing seals. The two ward-keepers will appear after you break the second seal. Stay near them when the crawler approaches. The gate opens only after all five seals are broken.</p><button id="back">Back</button><button id="start2">Begin</button></div></div>
-<div id="hud"><div id="objective"><b>YOUR OBJECTIVE</b><span id="objectiveText">Find the cursed seals</span></div><div id="counter">SEALS <span id="count">0</span> / 5<br><span id="battery">LANTERN 100%</span></div><div id="prompt">[E] INTERACT</div><div id="message"></div><div id="health"><div id="healthbar"></div></div></div>
+<div id="help" class="panel" style="display:none"><div class="card"><div class="kicker">Survival guide</div><h2>Stay in the light.</h2><p><b>Desktop:</b> WASD / arrow keys to move, mouse to look, Shift to run, E to interact, Esc to pause.</p><p><b>Android:</b> use the left joystick to move, drag the right side to look, tap TOUCH near an object, and RUN to sprint.</p><p>Explore the village, examine unusual objects, speak with residents, and record evidence in your journal. New locations open as you connect the clues.</p><button id="back">Back</button><button id="start2">Begin</button></div></div>
+<div id="hud"><div id="objective"><b>YOUR OBJECTIVE</b><span id="objectiveText">Investigate the missing villagers</span></div><div id="counter">CLUES <span id="count">0</span> / 5<br><span id="battery">LANTERN 100%</span></div><div id="prompt">[E] INTERACT</div><div id="message"></div><div id="health"><div id="healthbar"></div></div></div>
 <div id="mobile"><div id="stick"><div id="nub"></div></div><div id="touch"><button id="run">RUN</button><button id="act">TOUCH</button></div><button id="pause">Ⅱ</button></div>
 <div id="damage"></div>
 <div id="end" class="panel" style="display:none"><div class="card"><div class="kicker">The curse is broken</div><h1>DAWN<br>RETURNS.</h1><p>The seals are silent. The village has released you — but something watched from the other side of the gate.</p><p id="finalStats"></p><button id="again">Play again</button></div></div>
